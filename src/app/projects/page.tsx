@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { PageHeader } from '~/components/page-header'
 import { PeriodFilter } from '~/components/period-filter'
 import { SearchInput } from '~/components/search-input'
+import { CsvButton } from '~/components/csv-button'
 import { DataTable, type Column } from '~/components/data-table'
 import { getProjectsList } from '~/lib/queries'
 import { parsePeriod, periodLabel } from '~/lib/period'
@@ -86,6 +87,7 @@ export default async function ProjectsPage({
           <>
             <SearchInput placeholder="Search projects…" />
             <PeriodFilter current={key} />
+            <CsvButton type="projects" period={key} />
           </>
         }
       />

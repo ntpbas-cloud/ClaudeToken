@@ -1,5 +1,6 @@
 import { PageHeader } from '~/components/page-header'
 import { PeriodFilter } from '~/components/period-filter'
+import { CsvButton } from '~/components/csv-button'
 import { KpiCard } from '~/components/kpi-card'
 import { getModelStats, getOverview } from '~/lib/queries'
 import { parsePeriod, periodLabel } from '~/lib/period'
@@ -27,7 +28,7 @@ export default async function ModelsPage({
       <PageHeader
         title="Models"
         subtitle={`${models.length} model${models.length === 1 ? '' : 's'} · ${periodLabel(key)}`}
-        actions={<PeriodFilter current={key} />}
+        actions={<><PeriodFilter current={key} /><CsvButton type="models" period={key} /></>}
       />
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">

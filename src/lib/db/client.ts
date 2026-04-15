@@ -55,6 +55,23 @@ function createDb() {
     CREATE TABLE IF NOT EXISTS sync_state (
       key TEXT PRIMARY KEY, value TEXT, updated_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS digests (
+      week TEXT PRIMARY KEY,
+      content TEXT NOT NULL,
+      cost REAL DEFAULT 0,
+      message_count INTEGER DEFAULT 0,
+      started_at TEXT,
+      ended_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS session_tags (
+      session_id TEXT NOT NULL REFERENCES sessions(id),
+      tag TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (session_id, tag)
+    );
+    CREATE INDEX IF NOT EXISTS idx_tags_session ON session_tags(session_id);
+    CREATE INDEX IF NOT EXISTS idx_tags_tag ON session_tags(tag);
     CREATE INDEX IF NOT EXISTS idx_sessions_project ON sessions(project_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_started ON sessions(started_at);
     CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id);

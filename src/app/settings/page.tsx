@@ -1,6 +1,8 @@
 import { PageHeader } from '~/components/page-header'
+import { BudgetSetting } from '~/components/budget-setting'
+import { WebhookSetting } from '~/components/webhook-setting'
 import { PRICING, PRICING_LAST_VERIFIED } from '~/lib/pricing'
-import { getLastSyncAt } from '~/lib/queries'
+import { getLastSyncAt, getSetting } from '~/lib/queries'
 import { getClaudeProjectsDir } from '~/lib/claude-logs/paths'
 
 export const dynamic = 'force-dynamic'
@@ -8,12 +10,36 @@ export const dynamic = 'force-dynamic'
 export default async function SettingsPage() {
   const lastSync = getLastSyncAt()
   const logsDir = getClaudeProjectsDir()
+  const budget = getSetting('monthlyBudget')
+  const webhookUrl = getSetting('webhookUrl')
+  const notifyEnabled = getSetting('notifyEnabled') === '1'
+  const notifyHour = Number(getSetting('notifyHour') ?? '9')
 
   const families = Object.entries(PRICING).map(([family, p]) => ({ family, ...p }))
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <PageHeader title="Settings" subtitle="Configuration and reference data" />
+
+      <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-6">
+        <h2 className="text-xl mb-1">Budget</h2>
+        <p className="text-sm text-[var(--color-muted-foreground)] mb-4">
+          Set a monthly cap. A progress bar on Overview tracks how close you are.
+        </p>
+        <BudgetSetting initial={budget} />
+      </section>
+
+      <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-6">
+        <h2 className="text-xl mb-1">Notifications</h2>
+        <p className="text-sm text-[var(--color-muted-foreground)] mb-4">
+          Send a daily summary to a webhook (Slack, Discord, or any service accepting JSON).
+        </p>
+        <WebhookSetting
+          initialUrl={webhookUrl}
+          initialEnabled={notifyEnabled}
+          initialHour={notifyHour}
+        />
+      </section>
 
       <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-6">
         <h2 className="text-xl mb-4">Data Source</h2>

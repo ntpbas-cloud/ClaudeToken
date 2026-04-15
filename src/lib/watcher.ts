@@ -1,6 +1,8 @@
 import chokidar from 'chokidar'
 import { runSync } from '~/lib/sync'
 import { getClaudeProjectsDir } from '~/lib/claude-logs/paths'
+import { scheduleDigests } from '~/lib/digest'
+import { scheduleNotifier } from '~/lib/notifier'
 
 let timer: NodeJS.Timeout | null = null
 let syncing = false
@@ -49,6 +51,8 @@ export function startWatcher() {
   watcher.on('ready', () => {
     console.log(`[watcher] watching ${dir}`)
     triggerSync()
+    scheduleDigests()
+    scheduleNotifier()
   })
   watcher.on('add', (p) => { if (p.endsWith('.jsonl')) schedule() })
   watcher.on('change', (p) => { if (p.endsWith('.jsonl')) schedule() })

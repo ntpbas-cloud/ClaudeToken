@@ -2,17 +2,19 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FolderKanban, MessagesSquare, Cpu, Database, Settings, Flame, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, FolderKanban, MessagesSquare, Cpu, Database, Settings, Flame, TrendingUp, Tag, FileText } from 'lucide-react'
 import { ThemeToggle } from './theme-toggle'
 
 const nav = [
   { href: '/', label: 'Overview', icon: LayoutDashboard },
   { href: '/projects', label: 'Projects', icon: FolderKanban },
   { href: '/sessions', label: 'Sessions', icon: MessagesSquare },
+  { href: '/tags', label: 'Tags', icon: Tag },
   { href: '/models', label: 'Models', icon: Cpu },
   { href: '/cache', label: 'Cache', icon: Database },
   { href: '/heatmap', label: 'Heatmap', icon: Flame },
   { href: '/forecast', label: 'Forecast', icon: TrendingUp },
+  { href: '/digests', label: 'Digests', icon: FileText },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 

@@ -3,7 +3,18 @@ import { DailyChart } from '~/components/daily-chart'
 import { SyncButton } from '~/components/sync-button'
 import { PeriodFilter } from '~/components/period-filter'
 import { ExportButton } from '~/components/export-button'
-import { getOverview, getDailyUsage, getModelStats, getTopProjects, getLastSyncAt } from '~/lib/queries'
+import { BudgetBar } from '~/components/budget-bar'
+import { InsightsPanel } from '~/components/insights-panel'
+import { generateInsights } from '~/lib/insights'
+import {
+  getOverview,
+  getDailyUsage,
+  getModelStats,
+  getTopProjects,
+  getLastSyncAt,
+  getSetting,
+  getCurrentMonthSpend,
+} from '~/lib/queries'
 import { parsePeriod } from '~/lib/period'
 import { formatTokens, formatCost, formatPercent } from '~/lib/format'
 import { getModelDisplayName } from '~/lib/pricing'
@@ -23,6 +34,10 @@ export default async function Page({
   const models = getModelStats(period)
   const topProjects = getTopProjects(period)
   const lastSync = getLastSyncAt()
+  const budgetRaw = getSetting('monthlyBudget')
+  const budget = budgetRaw && budgetRaw !== '' ? Number(budgetRaw) : null
+  const monthSpend = getCurrentMonthSpend()
+  const insights = generateInsights()
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -39,6 +54,10 @@ export default async function Page({
           <SyncButton lastSyncAt={lastSync} />
         </div>
       </header>
+
+      <BudgetBar spend={monthSpend.cost} budget={budget} />
+
+      <InsightsPanel insights={insights} />
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard label="Total Cost" value={formatCost(overview.totalCost)} accent />

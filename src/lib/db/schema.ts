@@ -56,3 +56,22 @@ export const syncState = sqliteTable('sync_state', {
   value: text('value'),
   updatedAt: text('updated_at'),
 })
+
+export const digests = sqliteTable('digests', {
+  week: text('week').primaryKey(),
+  content: text('content').notNull(),
+  cost: real('cost').default(0),
+  messageCount: integer('message_count').default(0),
+  startedAt: text('started_at'),
+  endedAt: text('ended_at'),
+  createdAt: text('created_at').notNull(),
+})
+
+export const sessionTags = sqliteTable('session_tags', {
+  sessionId: text('session_id').notNull().references(() => sessions.id),
+  tag: text('tag').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  sessionIdx: index('idx_tags_session').on(t.sessionId),
+  tagIdx: index('idx_tags_tag').on(t.tag),
+}))

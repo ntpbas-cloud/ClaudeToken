@@ -1,6 +1,6 @@
 import { eq, and, gte, sql, desc } from 'drizzle-orm'
 import { getDb } from '~/lib/db/client'
-import { messages, sessions, projects, syncState } from '~/lib/db/schema'
+import { messages, sessions, projects, syncState, sessionTags } from '~/lib/db/schema'
 
 export type Period = 30 | 90 | null
 
@@ -94,6 +94,104 @@ export function getTopProjects(days: Period, limit = 5) {
 export function getLastSyncAt(): string | null {
   const row = getDb().select().from(syncState).where(eq(syncState.key, 'lastSyncAt')).get()
   return row?.value ?? null
+}
+
+export function getSetting(key: string): string | null {
+  const row = getDb().select().from(syncState).where(eq(syncState.key, `settings.${key}`)).get()
+  return row?.value ?? null
+}
+
+export function setSetting(key: string, value: string): void {
+  const now = new Date().toISOString()
+  getDb().insert(syncState)
+    .values({ key: `settings.${key}`, value, updatedAt: now })
+    .onConflictDoUpdate({ target: syncState.key, set: { value, updatedAt: now } })
+    .run()
+}
+
+export function getSessionTags(sessionId: string): string[] {
+  return getDb().select({ tag: sessionTags.tag })
+    .from(sessionTags)
+    .where(eq(sessionTags.sessionId, sessionId))
+    .orderBy(sessionTags.tag)
+    .all()
+    .map((r) => r.tag)
+}
+
+export function addSessionTag(sessionId: string, tag: string): void {
+  const clean = tag.trim().toLowerCase().replace(/\s+/g, '-').slice(0, 40)
+  if (!clean) return
+  getDb().insert(sessionTags).values({
+    sessionId, tag: clean, createdAt: new Date().toISOString(),
+  }).onConflictDoNothing().run()
+}
+
+export function removeSessionTag(sessionId: string, tag: string): void {
+  getDb().delete(sessionTags)
+    .where(and(eq(sessionTags.sessionId, sessionId), eq(sessionTags.tag, tag)))
+    .run()
+}
+
+export function getTagsWithStats(days: Period) {
+  const db = getDb()
+  const cutoff = cutoffFor(days)
+  const timeFilter = cutoff ? gte(sessions.startedAt, cutoff) : sql`1=1`
+  return db.select({
+    tag: sessionTags.tag,
+    sessionCount: sql<number>`count(distinct ${sessions.id})`,
+    messageCount: sql<number>`coalesce(sum(${sessions.messageCount}), 0)`,
+    totalCost: sql<number>`coalesce(sum(${sessions.totalCost}), 0)`,
+  }).from(sessionTags)
+    .innerJoin(sessions, eq(sessions.id, sessionTags.sessionId))
+    .where(timeFilter)
+    .groupBy(sessionTags.tag)
+    .orderBy(desc(sql`sum(${sessions.totalCost})`))
+    .all()
+}
+
+export function getSessionsByTag(tag: string, days: Period) {
+  const db = getDb()
+  const cutoff = cutoffFor(days)
+  const timeFilter = cutoff ? gte(sessions.startedAt, cutoff) : sql`1=1`
+  return db.select({
+    id: sessions.id,
+    title: sessions.title,
+    slug: sessions.slug,
+    entrypoint: sessions.entrypoint,
+    startedAt: sessions.startedAt,
+    endedAt: sessions.endedAt,
+    messageCount: sessions.messageCount,
+    totalCost: sessions.totalCost,
+    totalInputTokens: sessions.totalInputTokens,
+    totalOutputTokens: sessions.totalOutputTokens,
+    projectId: sessions.projectId,
+    projectName: projects.displayName,
+  }).from(sessionTags)
+    .innerJoin(sessions, eq(sessions.id, sessionTags.sessionId))
+    .innerJoin(projects, eq(sessions.projectId, projects.id))
+    .where(and(eq(sessionTags.tag, tag), timeFilter))
+    .orderBy(desc(sessions.startedAt))
+    .all()
+}
+
+export function getAllKnownTags(): string[] {
+  return getDb().selectDistinct({ tag: sessionTags.tag })
+    .from(sessionTags)
+    .orderBy(sessionTags.tag)
+    .all()
+    .map((r) => r.tag)
+}
+
+export function getCurrentMonthSpend(): { cost: number; startOfMonth: string } {
+  const db = getDb()
+  const now = new Date()
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  const row = db.select({
+    cost: sql<number>`coalesce(sum(${messages.estimatedCostUsd}), 0)`,
+  }).from(messages)
+    .where(and(gte(messages.timestamp, startOfMonth), eq(messages.isSidechain, false)))
+    .get()
+  return { cost: row?.cost ?? 0, startOfMonth }
 }
 
 export function getProjectsList(days: Period, search?: string) {

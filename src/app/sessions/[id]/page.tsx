@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHeader } from '~/components/page-header'
 import { KpiCard } from '~/components/kpi-card'
-import { getSessionById, getSessionMessages } from '~/lib/queries'
+import { TagEditor } from '~/components/tag-editor'
+import { getSessionById, getSessionMessages, getSessionTags, getAllKnownTags } from '~/lib/queries'
 import { formatTokens, formatCost, formatDuration } from '~/lib/format'
 import { getModelDisplayName } from '~/lib/pricing'
 
@@ -20,6 +21,8 @@ export default async function SessionDetailPage({
   if (!session) notFound()
 
   const msgs = getSessionMessages(id)
+  const tags = getSessionTags(id)
+  const allTags = getAllKnownTags()
   const totalTokens =
     (session.totalInputTokens ?? 0) +
     (session.totalOutputTokens ?? 0) +
@@ -44,6 +47,15 @@ export default async function SessionDetailPage({
             : session.id
         }
       />
+
+      <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-4">
+        <div className="flex items-center gap-3">
+          <span className="text-xs uppercase tracking-wide text-[var(--color-muted-foreground)] font-medium">
+            Tags
+          </span>
+          <TagEditor sessionId={session.id} initial={tags} known={allTags} />
+        </div>
+      </section>
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard label="Total Cost" value={formatCost(session.totalCost ?? 0)} accent />
