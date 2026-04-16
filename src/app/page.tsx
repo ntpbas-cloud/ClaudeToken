@@ -5,7 +5,9 @@ import { PeriodFilter } from '~/components/period-filter'
 import { ExportButton } from '~/components/export-button'
 import { BudgetBar } from '~/components/budget-bar'
 import { InsightsPanel } from '~/components/insights-panel'
+import { AiSummaryPanel } from '~/components/ai-summary-panel'
 import { generateInsights } from '~/lib/insights'
+import { getLastAiSummary } from '~/lib/ai-summary'
 import {
   getOverview,
   getDailyUsage,
@@ -38,6 +40,8 @@ export default async function Page({
   const budget = budgetRaw && budgetRaw !== '' ? Number(budgetRaw) : null
   const monthSpend = getCurrentMonthSpend()
   const insights = generateInsights()
+  const aiSummary = getLastAiSummary()
+  const hasApiKey = !!getSetting('anthropicApiKey')
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -138,6 +142,12 @@ export default async function Page({
           </ul>
         </div>
       </section>
+
+      <AiSummaryPanel
+        lastSummary={aiSummary.text}
+        lastSummaryAt={aiSummary.at}
+        hasApiKey={hasApiKey}
+      />
     </div>
   )
 }

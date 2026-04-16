@@ -1,6 +1,7 @@
 import { PageHeader } from '~/components/page-header'
 import { BudgetSetting } from '~/components/budget-setting'
 import { WebhookSetting } from '~/components/webhook-setting'
+import { ApiKeySetting } from '~/components/api-key-setting'
 import { PRICING, PRICING_LAST_VERIFIED } from '~/lib/pricing'
 import { getLastSyncAt, getSetting } from '~/lib/queries'
 import { getClaudeProjectsDir } from '~/lib/claude-logs/paths'
@@ -11,6 +12,7 @@ export default async function SettingsPage() {
   const lastSync = getLastSyncAt()
   const logsDir = getClaudeProjectsDir()
   const budget = getSetting('monthlyBudget')
+  const hasApiKey = !!getSetting('anthropicApiKey')
   const webhookUrl = getSetting('webhookUrl')
   const notifyEnabled = getSetting('notifyEnabled') === '1'
   const notifyHour = Number(getSetting('notifyHour') ?? '9')
@@ -27,6 +29,14 @@ export default async function SettingsPage() {
           Set a monthly cap. A progress bar on Overview tracks how close you are.
         </p>
         <BudgetSetting initial={budget} />
+      </section>
+
+      <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-6">
+        <h2 className="text-xl mb-1">AI Summary</h2>
+        <p className="text-sm text-[var(--color-muted-foreground)] mb-4">
+          Powers the AI Monthly Review on the Overview page. Uses Haiku (~$0.001 per review).
+        </p>
+        <ApiKeySetting hasKey={hasApiKey} />
       </section>
 
       <section className="bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-ring p-6">
